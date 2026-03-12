@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Restaurant Floor Management Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tables
+    description: Table management
+  - name: reservations
+    description: Reservation management
+  - name: users
+    description: User management
+  - name: analytics
+    description: Analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,324 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [users]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [users]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tables:
+    get:
+      operationId: listTables
+      tags: [tables]
+      summary: List all tables
+      responses:
+        "200":
+          description: List of tables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Table"
+    post:
+      operationId: createTable
+      tags: [tables]
+      summary: Create a table
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTableRequest"
+      responses:
+        "201":
+          description: Table created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Table"
+
+  /tables/{id}:
+    get:
+      operationId: getTable
+      tags: [tables]
+      summary: Get a table
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Table
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Table"
+    patch:
+      operationId: updateTableStatus
+      tags: [tables]
+      summary: Update table status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTableStatusRequest"
+      responses:
+        "200":
+          description: Table updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Table"
+
+  /tables/{id}/qr:
+    get:
+      operationId: getTableQr
+      tags: [tables]
+      summary: Get QR code URL for a table
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: QR code data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QrResponse"
+
+  /reservations:
+    get:
+      operationId: listReservations
+      tags: [reservations]
+      summary: List reservations
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: tableId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+    post:
+      operationId: createReservation
+      tags: [reservations]
+      summary: Create a reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReservationRequest"
+      responses:
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+
+  /reservations/{id}:
+    get:
+      operationId: getReservation
+      tags: [reservations]
+      summary: Get a reservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+    patch:
+      operationId: updateReservation
+      tags: [reservations]
+      summary: Update a reservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReservationRequest"
+      responses:
+        "200":
+          description: Reservation updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+    delete:
+      operationId: deleteReservation
+      tags: [reservations]
+      summary: Delete a reservation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Get analytics summary
+      responses:
+        "200":
+          description: Analytics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /analytics/peak-hours:
+    get:
+      operationId: getPeakHours
+      tags: [analytics]
+      summary: Get peak hours data
+      responses:
+        "200":
+          description: Peak hours
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PeakHour"
+
+  /analytics/popular-tables:
+    get:
+      operationId: getPopularTables
+      tags: [analytics]
+      summary: Get most popular tables
+      responses:
+        "200":
+          description: Popular tables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PopularTable"
+
+  /export/reservations:
+    get:
+      operationId: exportReservations
+      tags: [reservations]
+      summary: Export reservations
+      parameters:
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [csv, json]
+      responses:
+        "200":
+          description: Exported data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +358,319 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, manager, staff]
+        createdAt:
+          type: string
+      required:
+        - id
+        - username
+        - name
+        - role
+        - createdAt
+
+    Table:
+      type: object
+      properties:
+        id:
+          type: integer
+        tableId:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [table, bar]
+        capacity:
+          type: integer
+        status:
+          type: string
+          enum: [available, reserved, occupied, cleaning, selected]
+        posX:
+          type: number
+        posY:
+          type: number
+        pos3dX:
+          type: number
+        pos3dY:
+          type: number
+        pos3dZ:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - tableId
+        - label
+        - type
+        - capacity
+        - status
+        - posX
+        - posY
+        - pos3dX
+        - pos3dY
+        - pos3dZ
+        - createdAt
+
+    CreateTableRequest:
+      type: object
+      properties:
+        tableId:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [table, bar]
+        capacity:
+          type: integer
+        posX:
+          type: number
+        posY:
+          type: number
+        pos3dX:
+          type: number
+        pos3dY:
+          type: number
+        pos3dZ:
+          type: number
+      required:
+        - tableId
+        - label
+        - type
+        - capacity
+        - posX
+        - posY
+        - pos3dX
+        - pos3dY
+        - pos3dZ
+
+    UpdateTableStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [available, reserved, occupied, cleaning, selected]
+      required:
+        - status
+
+    QrResponse:
+      type: object
+      properties:
+        tableId:
+          type: string
+        qrUrl:
+          type: string
+        bookingUrl:
+          type: string
+      required:
+        - tableId
+        - qrUrl
+        - bookingUrl
+
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: integer
+        tableId:
+          type: integer
+        tableLabel:
+          type: string
+        guestName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        guestCount:
+          type: integer
+        reservationDate:
+          type: string
+        reservationTime:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - tableId
+        - tableLabel
+        - guestName
+        - phone
+        - email
+        - guestCount
+        - reservationDate
+        - reservationTime
+        - status
+        - createdAt
+
+    CreateReservationRequest:
+      type: object
+      properties:
+        tableId:
+          type: integer
+        guestName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        guestCount:
+          type: integer
+        reservationDate:
+          type: string
+        reservationTime:
+          type: string
+        notes:
+          type: string
+      required:
+        - tableId
+        - guestName
+        - phone
+        - email
+        - guestCount
+        - reservationDate
+        - reservationTime
+
+    UpdateReservationRequest:
+      type: object
+      properties:
+        guestName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        guestCount:
+          type: integer
+        reservationDate:
+          type: string
+        reservationTime:
+          type: string
+        notes:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+
+    AnalyticsSummary:
+      type: object
+      properties:
+        totalReservations:
+          type: integer
+        activeReservations:
+          type: integer
+        freeTables:
+          type: integer
+        occupiedTables:
+          type: integer
+        totalTables:
+          type: integer
+        averageGuestCount:
+          type: number
+        todayReservations:
+          type: integer
+      required:
+        - totalReservations
+        - activeReservations
+        - freeTables
+        - occupiedTables
+        - totalTables
+        - averageGuestCount
+        - todayReservations
+
+    PeakHour:
+      type: object
+      properties:
+        hour:
+          type: integer
+        reservationCount:
+          type: integer
+      required:
+        - hour
+        - reservationCount
+
+    PopularTable:
+      type: object
+      properties:
+        tableId:
+          type: string
+        label:
+          type: string
+        reservationCount:
+          type: integer
+      required:
+        - tableId
+        - label
+        - reservationCount
+
+    ExportResponse:
+      type: object
+      properties:
+        format:
+          type: string
+        data:
+          type: string
+        filename:
+          type: string
+      required:
+        - format
+        - data
+        - filename

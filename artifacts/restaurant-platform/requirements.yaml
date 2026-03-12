@@ -1,0 +1,20 @@
+packages:
+  "framer-motion": "For smooth UI animations, page transitions, and interactive map elements"
+  "three": "Required for 3D restaurant floor visualization"
+  "@types/three": "Type definitions for three.js"
+  "@react-three/fiber": "React renderer for Three.js to build the 3D map easily"
+  "@react-three/drei": "Helpful components for Three.js (OrbitControls, Text, etc)"
+  "recharts": "For rendering analytics charts in the admin dashboard"
+  "qrcode.react": "To generate table-specific QR codes for customer self-booking"
+  "date-fns": "For formatting dates and times nicely in the UI"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for securely merging Tailwind classes without conflicts"
+
+images:
+  - path: "artifacts/restaurant-platform/public/images/hero-bg.png"
+    description: "Dark, moody, luxury restaurant interior, blurred bokeh, golden ambient lighting, cinematic, very dark background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Assumes `customFetch` in `@workspace/api-client-react` reads `localStorage.getItem('auth_token')` for the Authorization header.
+  - Using polling (refetchInterval: 3000) for real-time updates as a robust fallback for the requested WebSocket functionality.
