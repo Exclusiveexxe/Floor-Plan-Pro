@@ -73,12 +73,15 @@ export function Login() {
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-white/10 text-xs text-zinc-500 text-center space-y-2">
-          <p>Demo Credentials:</p>
-          <div className="flex justify-center gap-4">
-            <span className="bg-white/5 px-2 py-1 rounded">admin / admin123</span>
-            <span className="bg-white/5 px-2 py-1 rounded">staff / staff123</span>
-          </div>
+        <div className="mt-6 pt-5 border-t border-white/10 text-center">
+          <span className="text-zinc-500 text-sm">Нет аккаунта? </span>
+          <a href="/register" className="text-primary font-semibold text-sm hover:underline">
+            Зарегистрироваться
+          </a>
+        </div>
+
+        <div className="mt-4 text-xs text-zinc-600 text-center space-y-1">
+          <p>Demo: <span className="text-zinc-500">admin / admin123</span> · <span className="text-zinc-500">staff / staff123</span></p>
         </div>
       </div>
     </div>
