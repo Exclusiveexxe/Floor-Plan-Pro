@@ -12,64 +12,98 @@ interface FloorMapProps {
   readOnly?: boolean;
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  available: "Свободен",
+  reserved:  "Забронирован",
+  occupied:  "Занят",
+  cleaning:  "Уборка",
+  selected:  "Выбран",
+};
+
 export function FloorMap({ tables, onTableClick, readOnly = false }: FloorMapProps) {
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
   const [qrTable, setQrTable] = useState<Table | null>(null);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
 
   const handleTableClick = (table: Table) => {
-    if (readOnly) {
-      if (onTableClick) onTableClick(table);
-      return;
-    }
+    if (readOnly) { if (onTableClick) onTableClick(table); return; }
     setSelectedTable(table);
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto glass-panel rounded-3xl overflow-hidden p-4 md:p-8 shadow-2xl relative">
-      <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-white/10 bg-zinc-900">
-        {/* We use standard img for the restaurant layout */}
-        <img 
-          src="/restaurant-layout.jpg" 
-          alt="Restaurant Floor Plan" 
-          className="w-full h-full object-cover opacity-60"
-          onError={(e) => {
-            // Fallback if image not found
-            (e.target as HTMLImageElement).style.display = 'none';
-          }}
+    <div className="w-full mx-auto">
+      {/* Map container — aspect-square so image pixel-% positions match exactly */}
+      <div className="relative w-full aspect-square max-w-3xl mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-zinc-950">
+        <img
+          src="/restaurant-layout.jpg"
+          alt="Restaurant Floor Plan"
+          className="w-full h-full object-fill"
+          draggable={false}
+          style={{ opacity: 0.85 }}
         />
-        
-        {/* Overlay a grid pattern for technical feel if image fails */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
 
-        {/* Nodes */}
+        {/* Table node buttons */}
         {tables.map(table => {
-          const pos = TABLE_POSITIONS[table.tableId] || { left: '50%', top: '50%' };
+          const pos = TABLE_POSITIONS[table.tableId];
+          if (!pos) return null;
           const colorClass = STATUS_COLORS[table.status] || STATUS_COLORS.available;
-          
+          const isHovered = hoveredId === table.id;
+          const isBar = table.type === "bar";
+
           return (
-            <div 
+            <div
               key={table.id}
-              className="absolute transform -translate-x-1/2 -translate-y-1/2 group z-10"
-              style={{ left: pos.left, top: pos.top }}
+              className="absolute z-20"
+              style={{
+                left: pos.left,
+                top: pos.top,
+                transform: "translate(-50%, -50%)",
+              }}
             >
+              {/* Tooltip */}
+              {isHovered && (
+                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap z-30">
+                  <div className="bg-black/90 backdrop-blur border border-white/20 text-white text-xs rounded-lg px-3 py-2 shadow-2xl">
+                    <div className="font-bold">{table.label}</div>
+                    <div className="text-zinc-400">{STATUS_LABEL[table.status]}</div>
+                    {!isBar && <div className="text-zinc-500">Мест: {table.capacity}</div>}
+                  </div>
+                  <div className="w-2 h-2 bg-black/90 border-r border-b border-white/20 mx-auto rotate-45 -mt-1" />
+                </div>
+              )}
+
               <button
                 onClick={() => handleTableClick(table)}
+                onMouseEnter={() => setHoveredId(table.id)}
+                onMouseLeave={() => setHoveredId(null)}
                 className={cn(
-                  "w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base border-2 border-white/20 transition-all duration-300",
-                  "hover:scale-110 hover:border-white shadow-lg",
+                  "rounded-full flex items-center justify-center font-bold transition-all duration-200",
+                  "border-2 border-white/30 shadow-lg",
+                  "hover:scale-125 hover:border-white hover:z-40",
+                  isBar
+                    ? "w-7 h-7 text-[10px]"
+                    : "w-9 h-9 text-xs",
                   colorClass,
-                  table.status === 'available' ? "animate-pulse shadow-[0_0_15px_rgba(16,185,129,0.5)]" : ""
+                  table.status === "available"
+                    ? "ring-2 ring-offset-1 ring-offset-transparent ring-emerald-400/50"
+                    : ""
                 )}
+                style={{
+                  boxShadow: isHovered
+                    ? "0 0 20px 6px rgba(255,255,255,0.35), 0 4px 16px rgba(0,0,0,0.5)"
+                    : "0 0 10px 2px rgba(0,0,0,0.5)",
+                }}
               >
-                {table.label}
+                {table.tableId}
               </button>
-              
-              {!readOnly && (
-                <button 
-                  onClick={(e) => { e.stopPropagation(); setQrTable(table); }}
-                  className="absolute -top-3 -right-3 bg-black/80 backdrop-blur border border-white/20 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary hover:text-black text-white"
+
+              {/* QR icon */}
+              {!readOnly && isHovered && (
+                <button
+                  onClick={e => { e.stopPropagation(); setQrTable(table); }}
+                  className="absolute -top-2 -right-2 bg-black/80 backdrop-blur border border-white/20 p-1 rounded-full hover:bg-primary hover:text-black text-white z-40 transition-all"
                 >
-                  <QrCode className="w-3 h-3" />
+                  <QrCode className="w-2.5 h-2.5" />
                 </button>
               )}
             </div>
@@ -78,29 +112,22 @@ export function FloorMap({ tables, onTableClick, readOnly = false }: FloorMapPro
       </div>
 
       {/* Legend */}
-      <div className="mt-6 flex flex-wrap justify-center gap-4">
-        {Object.entries(STATUS_COLORS).map(([status, color]) => {
-          if (status === 'selected') return null;
-          return (
-            <div key={status} className="flex items-center">
-              <div className={cn("w-3 h-3 rounded-full mr-2 shadow-sm", color)} />
-              <span className="text-sm text-zinc-400 capitalize">{status}</span>
-            </div>
-          );
-        })}
+      <div className="mt-5 flex flex-wrap justify-center gap-5">
+        {[
+          { status: "available", label: "Свободен",      color: "bg-emerald-500" },
+          { status: "reserved",  label: "Забронирован",  color: "bg-rose-500" },
+          { status: "occupied",  label: "Занят",         color: "bg-zinc-500" },
+          { status: "cleaning",  label: "Уборка",        color: "bg-blue-500" },
+        ].map(({ status, label, color }) => (
+          <div key={status} className="flex items-center gap-2">
+            <div className={cn("w-3 h-3 rounded-full shadow", color)} />
+            <span className="text-sm text-zinc-400">{label}</span>
+          </div>
+        ))}
       </div>
 
-      <ReservationModal 
-        isOpen={!!selectedTable} 
-        onClose={() => setSelectedTable(null)} 
-        table={selectedTable} 
-      />
-      
-      <QrModal 
-        isOpen={!!qrTable}
-        onClose={() => setQrTable(null)}
-        table={qrTable}
-      />
+      <ReservationModal isOpen={!!selectedTable} onClose={() => setSelectedTable(null)} table={selectedTable} />
+      <QrModal isOpen={!!qrTable} onClose={() => setQrTable(null)} table={qrTable} />
     </div>
   );
 }
