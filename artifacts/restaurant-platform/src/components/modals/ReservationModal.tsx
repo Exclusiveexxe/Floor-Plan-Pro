@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { X, Clock, Users, User, Phone, Mail, FileText } from "lucide-react";
-import { useCreateReservation, useUpdateReservation, Table } from "@workspace/api-client-react";
+import { X, Clock, Users, User, Phone, Mail, FileText, CalendarDays, CheckCircle2 } from "lucide-react";
+import { useCreateReservation, Table } from "@workspace/api-client-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 
 interface ReservationModalProps {
   table: Table | null;
@@ -10,18 +11,27 @@ interface ReservationModalProps {
   onClose: () => void;
 }
 
+const TIME_SLOTS = [
+  "17:00","17:30","18:00","18:30","19:00","19:30",
+  "20:00","20:30","21:00","21:30","22:00","22:30",
+];
+
+const STATUS_LABEL: Record<string, string> = {
+  available: "Свободен",
+  reserved:  "Забронирован",
+  occupied:  "Занят",
+  cleaning:  "Уборка",
+};
+const STATUS_COLOR: Record<string, string> = {
+  available: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
+  reserved:  "text-rose-400 bg-rose-500/10 border-rose-500/30",
+  occupied:  "text-zinc-400 bg-zinc-500/10 border-zinc-500/30",
+  cleaning:  "text-blue-400 bg-blue-500/10 border-blue-500/30",
+};
+
 export function ReservationModal({ table, isOpen, onClose }: ReservationModalProps) {
   const queryClient = useQueryClient();
-  const createMutation = useCreateReservation({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["/api/reservations"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/tables"] });
-        onClose();
-      }
-    }
-  });
-
+  const [success, setSuccess] = useState(false);
   const [formData, setFormData] = useState({
     guestName: "",
     phone: "",
@@ -29,174 +39,170 @@ export function ReservationModal({ table, isOpen, onClose }: ReservationModalPro
     guestCount: 2,
     reservationDate: format(new Date(), "yyyy-MM-dd"),
     reservationTime: "19:00",
-    notes: ""
+    notes: "",
+  });
+
+  const createMutation = useCreateReservation({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/reservations"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/tables"] });
+        setSuccess(true);
+      },
+    },
   });
 
   useEffect(() => {
     if (isOpen && table) {
-      // Reset form on open
-      setFormData(prev => ({
-        ...prev,
-        guestCount: Math.min(2, table.capacity)
-      }));
+      setSuccess(false);
+      setFormData(f => ({ ...f, guestCount: Math.min(2, table.capacity) }));
     }
   }, [isOpen, table]);
+
+  const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setFormData(f => ({ ...f, [key]: e.target.value }));
 
   if (!isOpen || !table) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createMutation.mutate({
-      data: {
-        tableId: table.id,
-        ...formData,
-      }
-    });
+    createMutation.mutate({ data: { tableId: table.id, ...formData } });
   };
 
-  const timeSlots = [
-    "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", 
-    "20:00", "20:30", "21:00", "21:30", "22:00"
-  ];
+  const handleClose = () => { setSuccess(false); onClose(); };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="glass w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
-        <div className="px-6 py-4 border-b border-white/10 flex justify-between items-center bg-white/5">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
+         onClick={e => { if (e.target === e.currentTarget) handleClose(); }}>
+      <div className="glass w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl animate-in slide-in-from-bottom sm:zoom-in-95 duration-300">
+
+        {/* Header */}
+        <div className="px-6 pt-6 pb-4 border-b border-white/10 flex justify-between items-start">
           <div>
-            <h2 className="text-xl font-display font-bold text-white">Book Table {table.label}</h2>
-            <p className="text-sm text-zinc-400">Capacity: {table.capacity} guests</p>
+            <div className="flex items-center gap-2 mb-1">
+              <h2 className="text-xl font-display font-bold text-white">
+                {success ? "Бронирование подтверждено" : `Стол ${table.label}`}
+              </h2>
+            </div>
+            {!success && (
+              <div className="flex items-center gap-3">
+                <span className={cn("text-xs font-semibold px-2.5 py-0.5 rounded-full border", STATUS_COLOR[table.status] ?? STATUS_COLOR.available)}>
+                  {STATUS_LABEL[table.status] ?? table.status}
+                </span>
+                <span className="text-xs text-zinc-500">
+                  До {table.capacity} {table.capacity === 1 ? "гостя" : table.capacity < 5 ? "гостей" : "гостей"}
+                </span>
+              </div>
+            )}
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+          <button onClick={handleClose} className="p-2 hover:bg-white/10 rounded-full transition-colors mt-0.5">
             <X className="w-5 h-5 text-zinc-400" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          <div className="grid grid-cols-2 gap-5">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-                <User className="w-3.5 h-3.5 mr-1.5" /> Guest Name
-              </label>
-              <input 
-                required
-                type="text" 
-                value={formData.guestName}
-                onChange={e => setFormData({...formData, guestName: e.target.value})}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                placeholder="John Doe"
-              />
+        {success ? (
+          /* ── Success state ── */
+          <div className="p-8 text-center">
+            <div className="w-20 h-20 bg-emerald-500/15 rounded-full flex items-center justify-center mx-auto mb-5 border border-emerald-500/30">
+              <CheckCircle2 className="w-10 h-10 text-emerald-400" />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-                <Users className="w-3.5 h-3.5 mr-1.5" /> Guests
-              </label>
-              <input 
-                required
-                type="number" 
-                min="1"
-                max={table.capacity}
-                value={formData.guestCount}
-                onChange={e => setFormData({...formData, guestCount: parseInt(e.target.value)})}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-              />
-            </div>
+            <h3 className="text-xl font-bold text-white mb-2">Готово!</h3>
+            <p className="text-zinc-400 mb-2">Ваш стол <span className="text-white font-semibold">{table.label}</span> забронирован на</p>
+            <p className="text-primary font-bold text-lg mb-1">{formData.reservationDate} в {formData.reservationTime}</p>
+            <p className="text-zinc-500 text-sm mb-8">Подтверждение отправлено на {formData.phone || formData.email || "ваш контакт"}</p>
+            <button onClick={handleClose}
+              className="w-full py-3 rounded-2xl bg-gradient-to-r from-primary to-amber-500 text-black font-bold">
+              Отлично!
+            </button>
           </div>
+        ) : (
+          /* ── Booking form ── */
+          <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+            {/* Name + guests */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="input-label"><User className="w-3 h-3" /> Имя гостя</label>
+                <input required type="text" value={formData.guestName} onChange={set("guestName")}
+                  className="input-field" placeholder="Иван Иванов" />
+              </div>
+              <div>
+                <label className="input-label"><Users className="w-3 h-3" /> Кол-во гостей</label>
+                <input required type="number" min="1" max={table.capacity}
+                  value={formData.guestCount}
+                  onChange={e => setFormData(f => ({ ...f, guestCount: parseInt(e.target.value) || 1 }))}
+                  className="input-field" />
+              </div>
+            </div>
 
-          <div className="grid grid-cols-2 gap-5">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-                <Phone className="w-3.5 h-3.5 mr-1.5" /> Phone
-              </label>
-              <input 
-                required
-                type="tel" 
-                value={formData.phone}
-                onChange={e => setFormData({...formData, phone: e.target.value})}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                placeholder="+1 234 567 8900"
-              />
+            {/* Phone + Email */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="input-label"><Phone className="w-3 h-3" /> Телефон</label>
+                <input required type="tel" value={formData.phone} onChange={set("phone")}
+                  className="input-field" placeholder="+7 999 123-45-67" />
+              </div>
+              <div>
+                <label className="input-label"><Mail className="w-3 h-3" /> Email</label>
+                <input type="email" value={formData.email} onChange={set("email")}
+                  className="input-field" placeholder="mail@example.com" />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-                <Mail className="w-3.5 h-3.5 mr-1.5" /> Email
-              </label>
-              <input 
-                type="email" 
-                value={formData.email}
-                onChange={e => setFormData({...formData, email: e.target.value})}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                placeholder="john@example.com"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-5">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-                <Calendar className="w-3.5 h-3.5 mr-1.5" /> Date
-              </label>
-              <input 
-                required
-                type="date" 
-                value={formData.reservationDate}
-                onChange={e => setFormData({...formData, reservationDate: e.target.value})}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all [color-scheme:dark]"
-              />
+            {/* Date */}
+            <div>
+              <label className="input-label"><CalendarDays className="w-3 h-3" /> Дата визита</label>
+              <input required type="date" value={formData.reservationDate} onChange={set("reservationDate")}
+                min={format(new Date(), "yyyy-MM-dd")}
+                className="input-field [color-scheme:dark]" />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-                <Clock className="w-3.5 h-3.5 mr-1.5" /> Time
-              </label>
-              <select 
-                required
-                value={formData.reservationTime}
-                onChange={e => setFormData({...formData, reservationTime: e.target.value})}
-                className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all appearance-none"
-              >
-                {timeSlots.map(time => (
-                  <option key={time} value={time}>{time}</option>
+
+            {/* Time slots */}
+            <div>
+              <label className="input-label"><Clock className="w-3 h-3" /> Время</label>
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-1.5">
+                {TIME_SLOTS.map(t => (
+                  <button key={t} type="button"
+                    onClick={() => setFormData(f => ({ ...f, reservationTime: t }))}
+                    className={cn(
+                      "py-2 rounded-xl text-xs font-semibold border transition-all",
+                      formData.reservationTime === t
+                        ? "bg-primary text-black border-primary shadow-[0_0_12px_rgba(212,175,55,0.4)]"
+                        : "bg-white/5 text-zinc-400 border-white/10 hover:border-primary/50 hover:text-white"
+                    )}
+                  >{t}</button>
                 ))}
-              </select>
+              </div>
             </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center">
-              <FileText className="w-3.5 h-3.5 mr-1.5" /> Special Requests
-            </label>
-            <textarea 
-              rows={2}
-              value={formData.notes}
-              onChange={e => setFormData({...formData, notes: e.target.value})}
-              className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
-              placeholder="Allergies, anniversaries, etc..."
-            />
-          </div>
+            {/* Notes */}
+            <div>
+              <label className="input-label"><FileText className="w-3 h-3" /> Особые пожелания</label>
+              <textarea rows={2} value={formData.notes} onChange={set("notes")}
+                className="input-field resize-none"
+                placeholder="Аллергии, дни рождения, особые пожелания..." />
+            </div>
 
-          <div className="pt-4 flex justify-end space-x-3">
-            <button 
-              type="button" 
-              onClick={onClose}
-              className="px-6 py-2.5 rounded-xl text-sm font-semibold text-zinc-300 hover:text-white hover:bg-white/5 transition-colors"
-            >
-              Cancel
-            </button>
-            <button 
-              type="submit" 
-              disabled={createMutation.isPending}
-              className="px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-primary to-amber-500 text-black shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50"
-            >
-              {createMutation.isPending ? "Confirming..." : "Confirm Reservation"}
-            </button>
-          </div>
-        </form>
+            {/* Error */}
+            {createMutation.isError && (
+              <p className="text-rose-400 text-sm text-center bg-rose-500/10 border border-rose-500/20 rounded-xl py-2">
+                Ошибка. Попробуйте снова.
+              </p>
+            )}
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-1 pb-2">
+              <button type="button" onClick={handleClose}
+                className="flex-1 py-3 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white border border-white/10 hover:bg-white/5 transition-all">
+                Отмена
+              </button>
+              <button type="submit" disabled={createMutation.isPending}
+                className="flex-2 flex-[2] py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-primary to-amber-500 text-black shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50">
+                {createMutation.isPending ? "Подтверждаем..." : "Забронировать"}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </div>
   );
-}
-
-// Simple dummy icon for Calendar inside the modal since it wasn't imported top level
-function Calendar(props: any) {
-  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinelinejoin="round" {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
 }

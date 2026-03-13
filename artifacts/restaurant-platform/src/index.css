@@ -102,6 +102,20 @@
     @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-200 to-amber-500;
   }
 
+  .input-label {
+    @apply flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-1.5;
+  }
+  .input-field {
+    @apply w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-white text-sm
+           focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all
+           placeholder:text-zinc-600;
+  }
+  select.input-field option {
+    @apply bg-zinc-900 text-white;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
   /* Custom scrollbar for dark mode */
   ::-webkit-scrollbar {
     width: 8px;
