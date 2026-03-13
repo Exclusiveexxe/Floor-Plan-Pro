@@ -17,7 +17,7 @@ import { format } from "date-fns";
 import { Trash2, Edit, CheckCircle } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
-export function AdminDashboard({ tab = "map" }: { tab?: "map" | "3d" | "reservations" | "analytics" | "staff" }) {
+export function AdminDashboard({ tab = "map" }: { tab?: "map" | "3d" | "reservations" | "analytics" | "staff" | "menu" }) {
   const { data: tables = [], isLoading: loadingTables } = useListTables({
     query: { refetchInterval: 3000 } // Poll for real-time
   });
