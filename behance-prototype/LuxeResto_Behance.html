@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LuxeResto — Restaurant Floor Management Platform | Portfolio</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #D4AF37;
+    --gold-light: #F5D060;
+    --bg: #080808;
+    --bg2: #0d0d0d;
+    --text: #f5f5f5;
+    --muted: #888;
+    --border: rgba(255,255,255,0.08);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* TYPOGRAPHY */
+  h1 { font-size: clamp(3rem,8vw,6rem); font-weight: 900; letter-spacing: -0.04em; line-height: 0.95; }
+  h2 { font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 800; }
+  h3 { font-size: 1rem; font-weight: 700; }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 100px 0; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 80px 24px;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212,175,55,0.14) 0%, transparent 70%),
+      var(--bg);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Crect x='28' y='28' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 16px; border-radius: 999px;
+    background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.25);
+    color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .logo-icon {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 28px;
+  }
+  .brand { font-size: clamp(3.5rem,9vw,7rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .brand span { color: var(--gold); }
+  .subtitle { font-size: 1.1rem; color: var(--muted); margin: 12px 0 40px; font-weight: 500; }
+  .desc { font-size: 1rem; color: #aaa; max-width: 600px; margin: 0 auto 48px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 48px; }
+  .btn-primary {
+    padding: 14px 28px; border-radius: 16px; font-weight: 700; font-size: 14px;
+    background: linear-gradient(135deg, var(--gold), #f5c842);
+    color: #000; border: none; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 30px rgba(212,175,55,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(212,175,55,0.45); }
+  .btn-outline {
+    padding: 14px 28px; border-radius: 16px; font-weight: 600; font-size: 14px;
+    background: transparent; color: #ccc; border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.3); color: #fff; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .tag {
+    padding: 5px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    font-size: 11px; color: #888;
+  }
+
+  /* STATS */
+  .stats { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 60px 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 40px; text-align: center; }
+  .stat-num { font-size: 2.5rem; font-weight: 900; color: var(--gold); }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+  }
+  .section-title { margin-bottom: 48px; }
+
+  /* FEATURES GRID */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .feature-card {
+    padding: 24px; border-radius: 24px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .feature-card:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+  }
+  .feature-title { font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+  .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* SCREENS */
+  .screens-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .screens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .screen-card {
+    border-radius: 24px; padding: 40px 24px; text-align: center;
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    min-height: 220px;
+  }
+  .screen-icon { font-size: 36px; margin-bottom: 8px; }
+  .screen-label { font-weight: 700; font-size: 15px; }
+  .screen-desc { font-size: 12px; color: var(--muted); }
+
+  /* TECH STACK */
+  .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .tech-card {
+    padding: 24px; border-radius: 24px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+  }
+  .tech-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .tech-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .tech-cat { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #aaa; }
+  .tech-items { list-style: none; }
+  .tech-items li {
+    font-size: 12px; color: #aaa; padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tech-items li::before { content: '✓'; color: var(--gold); font-size: 10px; }
+
+  /* ARCHITECTURE */
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .arch-card {
+    padding: 28px; border-radius: 24px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+  }
+  .arch-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+  .arch-badge.fe { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .arch-badge.api { background: rgba(212,175,55,0.15); color: var(--gold); }
+  .arch-badge.db { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .arch-title { font-weight: 800; font-size: 1.1rem; margin-bottom: 12px; }
+  .arch-list { list-style: none; }
+  .arch-list li { font-size: 12px; color: #aaa; padding: 4px 0; }
+
+  /* CTA */
+  .cta-section { text-align: center; }
+  .cta-section h2 { margin-bottom: 16px; }
+  .cta-section p { color: var(--muted); margin-bottom: 36px; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px; text-align: center;
+    font-size: 12px; color: var(--muted);
+  }
+  footer .logo { font-weight: 900; font-size: 16px; letter-spacing: -0.02em; margin-bottom: 8px; }
+  footer .logo span { color: var(--gold); }
+
+  /* URL LINKS */
+  .url-note { font-size: 11px; color: #555; margin-top: 12px; }
+
+  @media (max-width: 640px) {
+    section { padding: 60px 0; }
+    .hero { padding: 60px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">⭐ UI/UX · Full-stack · SaaS · 2025–2026</div>
+  <div class="logo-icon">🍽️</div>
+  <div class="brand">LUXE<span>RESTO</span></div>
+  <p class="subtitle">Restaurant Floor Management Platform</p>
+  <p class="desc">
+    Полноценная веб-платформа для управления залом ресторана: онлайн-бронирование,
+    интерактивная карта, 3D-вид, цифровое меню и аналитика в реальном времени.
+  </p>
+  <div class="btns">
+    <a href="#" class="btn-primary">🌐 Открыть приложение</a>
+    <a href="https://github.com" class="btn-outline">⌥ GitHub Repository</a>
+  </div>
+  <div class="tags">
+    <span class="tag">React 18</span>
+    <span class="tag">TypeScript</span>
+    <span class="tag">Node.js</span>
+    <span class="tag">PostgreSQL</span>
+    <span class="tag">Three.js</span>
+    <span class="tag">WebSocket</span>
+    <span class="tag">Drizzle ORM</span>
+    <span class="tag">OpenAPI 3.1</span>
+    <span class="tag">Tailwind CSS</span>
+    <span class="tag">Radix UI</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div><div class="stat-num">8+</div><div class="stat-label">Ключевых функций</div></div>
+      <div><div class="stat-num">3</div><div class="stat-label">Роли пользователей</div></div>
+      <div><div class="stat-num">5</div><div class="stat-label">Таблиц БД</div></div>
+      <div><div class="stat-num">RT</div><div class="stat-label">WebSocket Real-time</div></div>
+      <div><div class="stat-num">3D</div><div class="stat-label">Three.js визуализация</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <div class="container">
+    <div class="section-title">
+      <p class="section-label">Функциональность</p>
+      <h2>Что умеет платформа</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📍</div>
+        <div class="feature-title">Интерактивная карта зала</div>
+        <div class="feature-desc">2D drag-and-drop редактор с реальным временем статусов. Цветовое кодирование: свободен / занят / бронь / уборка.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎲</div>
+        <div class="feature-title">3D-визуализация</div>
+        <div class="feature-desc">Three.js рендеринг зала с камерой, освещением и кликабельными столиками в изометрии.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <div class="feature-title">Онлайн-бронирование</div>
+        <div class="feature-desc">Гостевая форма с выбором столика, даты и времени. Поиск брони по номеру телефона.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📖</div>
+        <div class="feature-title">Цифровое меню</div>
+        <div class="feature-desc">Категории, поиск, фотографии блюд, аллергены, вес и метки «хит» — без авторизации.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Аналитика</div>
+        <div class="feature-desc">Пиковые часы, топ столики, загруженность зала. Экспорт в CSV / JSON.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">WebSocket Real-time</div>
+        <div class="feature-desc">Мгновенное обновление статусов между всеми вкладками — без перезагрузки.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <div class="feature-title">Роли и доступ</div>
+        <div class="feature-desc">Admin / Manager / Staff — каждая роль видит только свой интерфейс и возможности.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Безопасность</div>
+        <div class="feature-desc">Parameterized queries (Drizzle ORM), JWT-like токены, Zod-валидация на каждом эндпоинте.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENS -->
+<section class="screens-section">
+  <div class="container">
+    <div class="section-title">
+      <p class="section-label">Интерфейс</p>
+      <h2>Основные экраны</h2>
+    </div>
+    <div class="screens-grid">
+      <div class="screen-card" style="background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(245,200,66,0.05));">
+        <div class="screen-icon">🌐</div>
+        <div class="screen-label">Лендинг для гостей</div>
+        <div class="screen-desc">Parallax-герой с фото ресторана, CTA на бронирование и меню</div>
+      </div>
+      <div class="screen-card" style="background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(99,102,241,0.05));">
+        <div class="screen-icon">📍</div>
+        <div class="screen-label">Карта столиков</div>
+        <div class="screen-desc">Интерактивная 2D-схема с цветами статусов в реальном времени</div>
+      </div>
+      <div class="screen-card" style="background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(167,139,250,0.05));">
+        <div class="screen-icon">🎲</div>
+        <div class="screen-label">3D-вид зала</div>
+        <div class="screen-desc">Three.js изометрический вид с кликом по столику для бронирования</div>
+      </div>
+      <div class="screen-card" style="background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(74,222,128,0.05));">
+        <div class="screen-icon">📖</div>
+        <div class="screen-label">Меню для гостей</div>
+        <div class="screen-desc">Категории, поиск, фото блюд — без регистрации</div>
+      </div>
+      <div class="screen-card" style="background: linear-gradient(135deg, rgba(244,63,94,0.12), rgba(251,113,133,0.05));">
+        <div class="screen-icon">📅</div>
+        <div class="screen-label">Форма бронирования</div>
+        <div class="screen-desc">Выбор столика → модальная форма → подтверждение</div>
+      </div>
+      <div class="screen-card" style="background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(251,146,60,0.05));">
+        <div class="screen-icon">📊</div>
+        <div class="screen-label">Панель аналитики</div>
+        <div class="screen-desc">Пиковые часы, топ столики, статусы и экспорт данных</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section>
+  <div class="container">
+    <div class="section-title">
+      <p class="section-label">Технологии</p>
+      <h2>Стек проекта</h2>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-header"><div class="tech-dot" style="background:#60a5fa;"></div><div class="tech-cat">Frontend</div></div>
+        <ul class="tech-items">
+          <li>React 18 + Vite + TypeScript</li>
+          <li>Tailwind CSS + Radix UI</li>
+          <li>TanStack React Query</li>
+          <li>Wouter (роутинг)</li>
+          <li>Three.js (3D-режим)</li>
+          <li>Orval (OpenAPI codegen)</li>
+        </ul>
+      </div>
+      <div class="tech-card">
+        <div class="tech-header"><div class="tech-dot"></div><div class="tech-cat">Backend</div></div>
+        <ul class="tech-items">
+          <li>Express 5 + TypeScript</li>
+          <li>OpenAPI 3.1 (spec-first)</li>
+          <li>WebSocket (ws)</li>
+          <li>Zod validation</li>
+          <li>JWT-like Bearer tokens</li>
+          <li>CSV/JSON export</li>
+        </ul>
+      </div>
+      <div class="tech-card">
+        <div class="tech-header"><div class="tech-dot" style="background:#4ade80;"></div><div class="tech-cat">Database</div></div>
+        <ul class="tech-items">
+          <li>PostgreSQL (managed)</li>
+          <li>Drizzle ORM</li>
+          <li>Drizzle Kit (migrations)</li>
+          <li>Drizzle-Zod (schemas)</li>
+          <li>5 таблиц</li>
+        </ul>
+      </div>
+      <div class="tech-card">
+        <div class="tech-header"><div class="tech-dot" style="background:#c084fc;"></div><div class="tech-cat">Tooling</div></div>
+        <ul class="tech-items">
+          <li>pnpm Workspaces</li>
+          <li>TypeScript Project Refs</li>
+          <li>esbuild (production build)</li>
+          <li>tsx (dev runner)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section style="background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-title">
+      <p class="section-label">Архитектура</p>
+      <h2>Как устроен проект</h2>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-card">
+        <div class="arch-badge fe">Frontend</div>
+        <div class="arch-title">React + Vite SPA</div>
+        <ul class="arch-list">
+          <li>▸ Компонентная архитектура (shadcn/ui)</li>
+          <li>▸ Auto-generated React Query hooks</li>
+          <li>▸ 2D карта с drag-and-drop</li>
+          <li>▸ 3D-режим на Three.js</li>
+          <li>▸ Роль-зависимый UI (Admin/Staff/Guest)</li>
+        </ul>
+      </div>
+      <div class="arch-card">
+        <div class="arch-badge api">API Server</div>
+        <div class="arch-title">Express 5 REST + WS</div>
+        <ul class="arch-list">
+          <li>▸ Contract-first (OpenAPI → codegen)</li>
+          <li>▸ WebSocket broadcast на изменения</li>
+          <li>▸ Zod validation на каждом роуте</li>
+          <li>▸ Parameterized queries (no SQL injection)</li>
+          <li>▸ Export reservations CSV/JSON</li>
+        </ul>
+      </div>
+      <div class="arch-card">
+        <div class="arch-badge db">Database</div>
+        <div class="arch-title">PostgreSQL + Drizzle</div>
+        <ul class="arch-list">
+          <li>▸ users: роли и аутентификация</li>
+          <li>▸ tables: позиции и статусы</li>
+          <li>▸ reservations: гостевые брони</li>
+          <li>▸ menu_categories + menu_items</li>
+          <li>▸ Schema-first, push-based migrations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Хотите увидеть в деле?</h2>
+    <p>Откройте живое приложение или изучите исходный код на GitHub</p>
+    <div class="btns">
+      <a href="#" class="btn-primary">🌐 Открыть LuxeResto</a>
+      <a href="https://github.com" class="btn-outline">⌥ GitHub</a>
+    </div>
+    <p class="url-note">Обновите ссылки на актуальные URL перед публикацией на Behance</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">LUXE<span>RESTO</span></div>
+  <p>Restaurant Floor Management Platform · React + Node.js + PostgreSQL · 2025–2026</p>
+  <p style="margin-top: 8px; color: #444; font-size: 11px;">Prototype for Behance portfolio case study</p>
+</footer>
+
+</body>
+</html>
