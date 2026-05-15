@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { UtensilsCrossed, Star, Search, ChevronRight, Phone, Clock, MapPin, Menu as MenuIcon } from "lucide-react";
+import { UtensilsCrossed, Star, Search, ChevronRight, Phone, Clock, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GuestNav } from "@/components/layout/GuestNav";
 
 interface MenuItem {
   id: number; name: string; description: string; price: number;
@@ -15,10 +16,9 @@ export function Menu() {
   const [activeCategory, setActiveCategory] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/menu/")
+    fetch(`${import.meta.env.BASE_URL}api/menu/`)
       .then(r => r.json())
       .then(data => { setMenu(data); if (data.length > 0) setActiveCategory(data[0].id); })
       .finally(() => setLoading(false));
@@ -35,26 +35,23 @@ export function Menu() {
 
   return (
     <div className="min-h-screen bg-background text-white">
+      <GuestNav />
       {/* Hero */}
-      <div className="relative h-52 md:h-72 overflow-hidden">
+      <div className="relative h-48 md:h-64 overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center opacity-40"
-             style={{ backgroundImage: "url(/restaurant-layout.jpg)" }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-background" />
-        <div className="relative z-10 h-full flex flex-col items-center justify-center gap-4 px-4 text-center">
-          <div className="flex items-center gap-3">
-            <UtensilsCrossed className="w-7 h-7 text-primary" />
-            <span className="text-2xl md:text-3xl font-display font-bold">LUXE<span className="text-primary">RESTO</span></span>
-          </div>
+             style={{ backgroundImage: `url(${import.meta.env.BASE_URL}restaurant-layout.jpg)` }} />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-background" />
+        <div className="relative z-10 h-full flex flex-col items-center justify-center gap-3 px-4 text-center">
           <h1 className="text-3xl md:text-4xl font-display font-bold">Наше меню</h1>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2">
             <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur rounded-full px-3 py-1.5 text-xs text-zinc-300">
-              <Clock className="w-3.5 h-3.5 text-primary" />17:00 – 23:00
+              <Clock className="w-3.5 h-3.5 text-primary" />12:00 – 00:00
             </div>
             <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur rounded-full px-3 py-1.5 text-xs text-zinc-300">
-              <MapPin className="w-3.5 h-3.5 text-primary" />ул. Арбат, 24
+              <MapPin className="w-3.5 h-3.5 text-primary" />ул. Гурьянова, 31
             </div>
             <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur rounded-full px-3 py-1.5 text-xs text-zinc-300">
-              <Phone className="w-3.5 h-3.5 text-primary" />+7 (495) 123-45-67
+              <Phone className="w-3.5 h-3.5 text-primary" />+7 (495) 000-00-00
             </div>
           </div>
         </div>

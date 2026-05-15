@@ -31,7 +31,7 @@ export function Register() {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("/api/register", {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: form.name, username: form.username, password: form.password, role: "staff" }),
@@ -49,14 +49,28 @@ export function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-background relative flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background relative flex flex-col">
+      {/* Top bar */}
+      <div className="relative z-20 flex items-center justify-between px-4 py-3 border-b border-white/5">
+        <button onClick={() => setLocation("/")}
+          className="flex items-center gap-2 text-zinc-400 hover:text-white text-sm font-medium transition-colors">
+          <UtensilsCrossed className="w-4 h-4 text-primary" />
+          На главную
+        </button>
+        <button onClick={() => setLocation("/login")}
+          className="text-xs font-semibold text-zinc-500 hover:text-white transition-colors">
+          Уже есть аккаунт? Войти →
+        </button>
+      </div>
+
       <div
         className="absolute inset-0 z-0 opacity-40 bg-cover bg-center"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/hero-bg.png)` }}
       />
       <div className="absolute inset-0 z-0 bg-gradient-to-br from-background via-background/90 to-background/50" />
 
-      <div className="glass w-full max-w-md p-8 md:p-10 rounded-[2rem] z-10 relative">
+      <div className="flex-1 flex items-center justify-center p-4 relative z-10">
+      <div className="glass w-full max-w-md p-8 md:p-10 rounded-[2rem]">
         <div className="text-center mb-8">
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-5 border border-primary/20 shadow-[0_0_30px_rgba(212,175,55,0.15)]">
             <UtensilsCrossed className="w-8 h-8 text-primary" />
@@ -145,6 +159,7 @@ export function Register() {
             Войти
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

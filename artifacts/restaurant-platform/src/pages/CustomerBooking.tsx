@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useListTables } from "@workspace/api-client-react";
 import { FloorMap } from "@/components/map/FloorMap";
 import { ReservationModal } from "@/components/modals/ReservationModal";
-import { UtensilsCrossed, MapPin, BookOpen, Phone, ChevronRight, Star, Clock, Users } from "lucide-react";
+import { GuestNav } from "@/components/layout/GuestNav";
+import { MapPin, BookOpen, Phone, ChevronRight, Star, Clock } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +39,7 @@ export function CustomerBooking() {
 
   useEffect(() => {
     if (tab === "menu" && menu.length === 0) {
-      fetch("/api/menu/").then(r => r.json()).then(data => {
+      fetch(`${import.meta.env.BASE_URL}api/menu/`).then(r => r.json()).then(data => {
         setMenu(data);
         if (data.length > 0) setActiveCategory(data[0].id);
       }).catch(() => {});
@@ -50,7 +51,7 @@ export function CustomerBooking() {
     if (!lookupPhone.trim()) return;
     setLookupLoading(true);
     try {
-      const res = await fetch(`/api/reservations/?phone=${encodeURIComponent(lookupPhone.trim())}`);
+      const res = await fetch(`${import.meta.env.BASE_URL}api/reservations/?phone=${encodeURIComponent(lookupPhone.trim())}`);
       const data = await res.json();
       setLookupResults(Array.isArray(data) ? data : []);
     } catch {
@@ -68,17 +69,17 @@ export function CustomerBooking() {
 
   return (
     <div className="min-h-screen bg-background text-white">
+      <GuestNav
+        activeTab={tab === "map" ? "booking" : tab as "menu" | "lookup"}
+        onTabChange={t => setTab(t === "booking" ? "map" : t)}
+      />
       {/* ── Hero ── */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center opacity-35"
-             style={{ backgroundImage: "url(/restaurant-layout.jpg)" }} />
+             style={{ backgroundImage: `url(${import.meta.env.BASE_URL}restaurant-layout.jpg)` }} />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-background/60 to-background" />
 
-        <div className="relative z-10 pt-10 pb-8 px-4 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <UtensilsCrossed className="w-7 h-7 text-primary" />
-            <span className="text-2xl md:text-3xl font-display font-bold">LUXE<span className="text-primary">RESTO</span></span>
-          </div>
+        <div className="relative z-10 pt-8 pb-6 px-4 text-center max-w-3xl mx-auto">
           <h1 className="text-3xl md:text-5xl font-display font-bold mb-3">
             Забронируйте столик
           </h1>
