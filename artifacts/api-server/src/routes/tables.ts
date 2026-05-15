@@ -39,14 +39,16 @@ router.post("/", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) return res.status(400).json({ error: "bad_request", message: "Invalid table ID" });
   const tables = await db.select().from(tablesTable).where(eq(tablesTable.id, id)).limit(1);
   if (!tables[0]) return res.status(404).json({ error: "not_found", message: "Table not found" });
   return res.json(tableToResponse(tables[0]));
 });
 
 router.patch("/:id", async (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) return res.status(400).json({ error: "bad_request", message: "Invalid table ID" });
   const { status } = req.body;
   const [updated] = await db.update(tablesTable).set({ status }).where(eq(tablesTable.id, id)).returning();
   if (!updated) return res.status(404).json({ error: "not_found", message: "Table not found" });
